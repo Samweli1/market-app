@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "C7bObHm/nZA=",
+  "success": true,
+  "projectFilePath": "/Users/macairm1/Documents/market-app/Backend/Auth/Auth.Presentation/Auth.Presentation.csproj",
+  "expectedPackageFiles": [
+    "/Users/macairm1/.nuget/packages/microsoft.aspnetcore.openapi/10.0.12/microsoft.aspnetcore.openapi.10.0.12.nupkg.sha512",
+    "/Users/macairm1/.nuget/packages/microsoft.openapi/2.12.0/microsoft.openapi.2.12.0.nupkg.sha512"
+  ],
+  "logs": []
+}
