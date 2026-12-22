@@ -1,6 +1,5 @@
-using System.Net;
-using Auth.Application.DTO;
 using Auth.Application.Services;
+using Auth.Presentation.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Auth.Presentation.Endpoints;
@@ -14,16 +13,10 @@ public static class AuthEndpoints
 
         group.MapPost("/register", async (
             [FromBody] RegisterRequest request,
-            [FromServices] AuthService authService,
-            CancellationToken ct) =>
+            [FromServices] AuthService authService) =>
         {
-            var result = await authService.RegisterAsync(request, ct);
-            if (!result.IsSuccess)
-            {
-                return Results.BadRequest(new { errors = result.Errors });
-            }
-
-            return Results.Created();
+            var result = await authService.RegisterAsync(request);
+            return result.ToHttpResult(StatusCodes.Status201Created);
         });
     }
 }

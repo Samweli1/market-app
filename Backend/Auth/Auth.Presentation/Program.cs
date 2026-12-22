@@ -1,5 +1,6 @@
 using Auth.Application.Services;
 using Auth.Infrastructure;
+using Auth.Infrastructure.Persistance;
 using Auth.Presentation.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.MapAuthEndpoints();
+await RoleSeeder.SeedRoleAsync(app.Services);
 
+app.MapAuthEndpoints();
 app.Run();

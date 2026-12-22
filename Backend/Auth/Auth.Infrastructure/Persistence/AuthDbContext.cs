@@ -6,10 +6,12 @@ using Microsoft.EntityFrameworkCore;
 namespace Auth.Infrastructure.Persistence;
 
 public class AuthDbContext(DbContextOptions<AuthDbContext> options) : 
-    IdentityDbContext<User, IdentityRole<Guid>, Guid>(options)
+    IdentityDbContext<ApplicationUser, Role, Guid>(options)
 {
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+     
+        builder.ApplyConfigurationsFromAssembly(typeof(AuthDbContext).Assembly);
     }
 }

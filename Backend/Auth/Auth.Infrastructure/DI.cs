@@ -1,9 +1,11 @@
 using Auth.Domain.Entities;
+using Auth.Infrastructure.Options;
 using Auth.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Auth.Infrastructure;
 
@@ -14,15 +16,18 @@ public static class DI
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("AuthDb") ??
-                               throw new InvalidOperationException("Connection string 'AuthDb' not found.");
+        services.AddOptions<DbOptions>()
+        .Bind(configuration.GetSection(DbOptions.SectionName))
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
 
+        services.AddDbContext<AuthDbContext>((sp, options) =>
+    {
+        var dbOptions = sp.GetRequiredService<IOptions<DbOptions>>().Value;
+        options.UseNpgsql(dbOptions.AuthDb);
+    });
 
-        services.AddDbContext<AuthDbContext>(options =>
-        options.UseNpgsql(connectionString
-     );
-
-        services.AddIdentityCore<User>(options =>
+        services.AddIdentityCore<ApplicationUser>(options =>
             {
                 options.User.RequireUniqueEmail = true;
                 options.Password.RequiredLength = 6;
@@ -30,7 +35,7 @@ public static class DI
                 options.Password.RequireNonAlphanumeric = false;
                 options.Password.RequireUppercase = false;
             })
-            .AddRoles<IdentityRole<Guid>>()
+            .AddRoles<Role>()
             .AddEntityFrameworkStores<AuthDbContext>()
             .AddDefaultTokenProviders();
             
