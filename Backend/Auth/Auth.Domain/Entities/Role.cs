@@ -8,5 +8,4 @@ public class Role : IdentityRole<Guid>
     public const string Admin = "Admin";
     
     public string? Description { get; set; }
-    
 }

@@ -9,7 +9,6 @@ using Microsoft.Extensions.Options;
 
 namespace Auth.Infrastructure;
 
-
 public static class DI
 {
     public static IServiceCollection AddInfrastructure(
@@ -38,7 +37,6 @@ public static class DI
             .AddRoles<Role>()
             .AddEntityFrameworkStores<AuthDbContext>()
             .AddDefaultTokenProviders();
-            
         
         return services;
     }
