@@ -1,6 +1,7 @@
 using Auth.Application.Common;
 using Auth.Application.Interfaces;
 using Auth.Domain.Entities;
+using Auth.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 
 namespace Auth.Application.Services;
@@ -23,7 +24,7 @@ public class AuthService(UserManager<ApplicationUser> userManager) : IAuthServic
             UserName = request.Email,
             Email = request.Email,
             FullName = request.FullName,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTimeOffset.UtcNow
         };
 
         var createResult = await userManager.CreateAsync(user, request.Password);
@@ -36,10 +37,10 @@ public class AuthService(UserManager<ApplicationUser> userManager) : IAuthServic
             return Result.Failure(errors);
         }
 
-        var roleResult = await userManager.AddToRoleAsync(user, Role.Customer);
+        var roleResult = await userManager.AddToRoleAsync(user, nameof(UserRole.Customer));
         if (!roleResult.Succeeded)
         {
-            IReadOnlyList<string> errors = roleResult.Errors
+            var errors = roleResult.Errors
                 .Select(e => e.Description)
                 .ToList();
 

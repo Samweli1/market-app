@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 
 namespace Auth.Infrastructure;
 
-public static class DI
+public static class InfrastructureExtensions
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,

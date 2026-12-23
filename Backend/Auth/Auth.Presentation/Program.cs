@@ -1,19 +1,18 @@
-using Auth.Application.Interfaces;
-using Auth.Application.Services;
+using Auth.Application;
 using Auth.Infrastructure;
-using Auth.Infrastructure.Persistance;
+using Auth.Infrastructure.Persistence;
 using Auth.Presentation.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddScoped<AuthService>();
+builder.Services.AddApplication();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
+
 
 if (app.Environment.IsDevelopment())
 {
@@ -23,5 +22,7 @@ if (app.Environment.IsDevelopment())
 
 await RoleSeeder.SeedRoleAsync(app.Services);
 
-app.MapAuthEndpoints();
+var api = app.MapGroup("/api");
+api.MapAuthEndpoints();
+
 await app.RunAsync();

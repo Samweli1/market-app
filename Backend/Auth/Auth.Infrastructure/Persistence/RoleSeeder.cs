@@ -1,8 +1,9 @@
 using Auth.Domain.Entities;
+using Auth.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Auth.Infrastructure.Persistance;
+namespace Auth.Infrastructure.Persistence;
 
 public static class RoleSeeder
 {
@@ -11,17 +12,19 @@ public static class RoleSeeder
         using var scope = serviceProvider.CreateScope();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<Role>>();
 
-        var roles = new[]
+        var roles = new (UserRole Role, string Description)[]
         {
-            (Role.Customer, "Standard marketplace customer"),
-            (Role.Admin, "System administrator")
+            (UserRole.Customer, "Standard marketplace customer"),
+            (UserRole.Admin, "System administrator")
         };
         
-        foreach (var (name, description) in roles)
+        foreach (var (role, description) in roles)
         {
-            if (!await roleManager.RoleExistsAsync(name))
+            var roleName = role.ToString();
+            
+            if (!await roleManager.RoleExistsAsync(roleName))
             {
-                await roleManager.CreateAsync(new Role { Id = Guid.CreateVersion7(), Name = name, Description = description });
+                await roleManager.CreateAsync(new Role { Id = Guid.CreateVersion7(), Name = roleName, Description = description });
             }
         }
     }
