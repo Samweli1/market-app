@@ -13,7 +13,19 @@ public static class ResultExtensions
                 StatusCodes.Status204NoContent => Results.NoContent(),
                 _ => Results.Ok()
             };  
+            
         }
-        return Results.BadRequest(new { errors = result.Errors});
+
+        var response = new { errors = result.Errors };
+
+        return result.ErrorType switch
+        {
+           ErrorType.Validation => Results.BadRequest(response),
+           ErrorType.Unauthorized => Results.Json(response, statusCode: StatusCodes.Status401Unauthorized),
+           ErrorType.Forbidden => Results.Json(response, statusCode: StatusCodes.Status403Forbidden),
+           ErrorType.NotFound => Results.NotFound(response),
+           ErrorType.Conflict => Results.Conflict(response),
+           _ => Results.Json(response, statusCode: StatusCodes.Status500InternalServerError)
+        };
     }  
 }

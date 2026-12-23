@@ -11,7 +11,7 @@ public class AuthDbContext(DbContextOptions<AuthDbContext> options) :
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-     
+        
         builder.ApplyConfigurationsFromAssembly(typeof(AuthDbContext).Assembly);
     }
 }

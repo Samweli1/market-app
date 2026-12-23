@@ -1,4 +1,5 @@
 using Auth.Application.Common;
+using Auth.Application.Interfaces;
 using Auth.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
@@ -6,17 +7,19 @@ namespace Auth.Application.Services;
 
 public record RegisterRequest(string FullName, string Password, string Email);
 
-public class AuthService(UserManager<ApplicationUser> userManager)
+public class AuthService(UserManager<ApplicationUser> userManager) : IAuthService
 {
     public async Task<Result> RegisterAsync(RegisterRequest request)
     {   
         var existingUser = await userManager.FindByEmailAsync(request.Email);
         if (existingUser is not null)
-            return Result.Failure(["User with this email address already exists"]);
+        {
+            return Result.Conflict(new[] { "User with this email address already exists"});
+        }
 
         var user = new ApplicationUser
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             UserName = request.Email,
             Email = request.Email,
             FullName = request.FullName,
@@ -26,7 +29,7 @@ public class AuthService(UserManager<ApplicationUser> userManager)
         var createResult = await userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
-            IReadOnlyList<string> errors = createResult.Errors
+            var errors = createResult.Errors
                 .Select(e => e.Description)
                 .ToList();
             
@@ -46,12 +49,3 @@ public class AuthService(UserManager<ApplicationUser> userManager)
         return Result.Success();
     }
 }
-
-
-
-
-
-
-
-
-

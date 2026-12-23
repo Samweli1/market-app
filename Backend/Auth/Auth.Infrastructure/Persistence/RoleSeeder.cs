@@ -21,7 +21,7 @@ public static class RoleSeeder
         {
             if (!await roleManager.RoleExistsAsync(name))
             {
-                await roleManager.CreateAsync(new Role { Id = Guid.NewGuid(), Name = name, Description = description });
+                await roleManager.CreateAsync(new Role { Id = Guid.CreateVersion7(), Name = name, Description = description });
             }
         }
     }
